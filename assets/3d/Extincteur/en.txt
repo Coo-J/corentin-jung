@@ -1,0 +1,5 @@
+A fluorine-free water extinguisher, modelled from the real object, then staged in a cover proposal for a fire safety equipment catalogue. The proposal was not selected, but the project covers the whole pipeline, from model to final render.
+
+Modelled in Blender, textured in Substance Painter, rendered in Unreal Engine. The label and the "fluorine-free" logo were redrawn in Illustrator, exported as alpha masks and projected onto the extinguisher in Substance.
+
+To bring out the eco-friendly angle, the extinguisher is set in the middle of nature: the forest, grass and flowers are generated procedurally with Unreal's PCG tools.

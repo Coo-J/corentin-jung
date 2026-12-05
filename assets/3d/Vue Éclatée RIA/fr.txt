@@ -1,0 +1,3 @@
+Vue éclatée d'un RIA (robinet d'incendie armé), pièce par pièce, réalisée pour un catalogue de matériel incendie.
+
+Elle sert d'index visuel en ouverture de la catégorie : chaque pièce vendue y est repérée, avec la page du catalogue où la trouver.

@@ -1,0 +1,5 @@
+Un extincteur à eau sans fluor, modélisé à partir de l'objet réel, puis mis en scène dans une proposition de couverture pour un catalogue de matériel incendie. La proposition n'a pas été retenue, mais le projet couvre toute la chaîne, du modèle au rendu final.
+
+Modélisation sur Blender, textures sur Substance Painter, rendu sur Unreal Engine. L'étiquette et le logo « sans fluor » ont été redessinés sur Illustrator, exportés en alpha puis projetés sur l'extincteur dans Substance.
+
+Pour souligner l'argument écologique, l'extincteur est placé en pleine nature : la forêt, l'herbe et les fleurs sont générées de façon procédurale avec les outils PCG d'Unreal.

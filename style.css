@@ -1,0 +1,282 @@
+/* Polices hébergées ici (aucun appel à Google) : fichiers variables, sous-ensemble latin, licence OFL. */
+@font-face { font-family: 'Cormorant Garamond'; src: url(fonts/cormorant-garamond.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Inter; src: url(fonts/inter.woff2) format('woff2'); font-weight: 300 500; font-display: swap; }
+
+/* Direction « Éclats » : verre, atelier de nuit, lumière rasante.
+   Neutres froids (encre), un seul accent tiré de la tranche verte du miroir.
+   Signature : la ligne de fracture (.fracture, lien actif du menu). */
+:root {
+  --bg: #0b0d14;        /* page */
+  --surface: #11141c;   /* cartes, fiche projet */
+  --raised: #1a1e28;    /* survol, contrôles */
+  --fg: #eef0f5;        /* texte principal */
+  --fg2: #a3a9b8;       /* texte secondaire */
+  --muted: #7a8296;     /* méta, légendes */
+  --line: rgba(238, 240, 245, .08);
+  --edge: rgba(238, 240, 245, .16);
+  --accent: #8cc5b3;    /* vert d'eau du verre */
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  /* Ligne de fracture : un trait d'un pixel qui casse deux fois */
+  --fracture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 8' preserveAspectRatio='none'%3E%3Cpolyline points='0,5 92,5 100,1.5 112,7 121,3.5 240,3.5' fill='none' stroke='%23000' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 16px/1.6 var(--sans);
+  min-height: 100vh;
+}
+body.is-home { overflow: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.fracture {
+  height: 8px; background: var(--edge);
+  -webkit-mask: var(--fracture) center / 100% 100% no-repeat; mask: var(--fracture) center / 100% 100% no-repeat;
+}
+
+/* Navigation */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px clamp(16px, 4vw, 40px);
+  background: linear-gradient(var(--bg), rgba(11, 13, 20, 0));
+}
+/* Hors accueil, le contenu défile sous le menu : fond plein et filet */
+body:not(.is-home) .nav { background: var(--bg); border-bottom: 1px solid var(--line); }
+.brand { font: 500 22px/1 var(--serif); text-decoration: none; }
+.nav nav { display: flex; gap: clamp(16px, 2.6vw, 28px); align-items: center; }
+.nav nav a { position: relative; text-decoration: none; font-size: 14px; color: var(--fg2); transition: color .16s var(--ease); }
+.nav nav a:hover { color: var(--fg); }
+.nav nav a[aria-current] { color: var(--fg); }
+.nav nav a[aria-current]::after {
+  content: ''; position: absolute; left: -4px; right: -4px; bottom: -8px; height: 6px; background: var(--accent);
+  -webkit-mask: var(--fracture) center / 100% 100% no-repeat; mask: var(--fracture) center / 100% 100% no-repeat;
+}
+#navcats { display: contents; }
+#lang {
+  height: 32px; padding: 0 12px; cursor: pointer;
+  background: none; color: var(--fg2); border: 1px solid var(--line); border-radius: 8px;
+  font: 500 12px var(--sans); transition: color .16s var(--ease), border-color .16s var(--ease);
+}
+#lang:hover { color: var(--fg); border-color: var(--edge); }
+/* Écran étroit : le menu passe sous le nom, sur toute la largeur */
+@media (max-width: 640px) {
+  .nav { flex-wrap: wrap; padding-top: 12px; }
+  .nav nav { flex: 1 0 100%; justify-content: space-between; gap: 8px; }
+  .nav nav a { font-size: 13px; }
+  main.page { padding-top: 136px; } /* main. : passe devant la règle .page plus bas */
+}
+/* Au doigt : zones de clic d'au moins 44 px */
+@media (pointer: coarse) {
+  .brand, .nav nav a, .socials a { display: inline-flex; align-items: center; min-height: 44px; }
+  .nav nav a[aria-current]::after { bottom: 2px; }
+  #lang { min-width: 44px; height: 44px; }
+  .close { width: 44px; height: 44px; }
+}
+/* Sans WebGL : pas de miroir, l'accueil est une liste de catégories */
+.no3d #mirror, .no3d .labels, .no3d .home-text { display: none; }
+body.no3d.is-home { overflow: auto; }
+
+/* Miroir (accueil) */
+#mirror { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+body:not(.is-home) #mirror,
+body:not(.is-home) .labels,
+body:not(.is-home) .home-text { display: none; }
+.labels { position: fixed; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0; padding: 4px 12px;
+  font: 500 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); white-space: nowrap; /* 500 : les déliés de Cormorant scintillent en 400 sur fond sombre à cette taille */
+  color: var(--fg); text-decoration: none;
+  opacity: 0; pointer-events: none; transition: opacity .4s var(--ease), color .16s var(--ease);
+}
+.label.show { opacity: 1; pointer-events: auto; }
+.label.on, .label:hover, .label:focus-visible { color: var(--accent); }
+.home-text {
+  position: fixed; left: 16px; right: 16px; bottom: clamp(24px, 6vh, 56px); margin: 0;
+  display: grid; gap: 8px; justify-items: center; text-align: center;
+  pointer-events: none; transition: opacity .5s var(--ease);
+}
+.home-text.off { opacity: 0; }
+.tagline { margin: 0; font-size: 15px; color: var(--fg2); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Pages */
+.page { max-width: 1120px; margin: 0 auto; padding: 120px 24px 96px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.05; margin: 0; }
+/* Cormorant dessine par défaut des chiffres « à l'ancienne » (le 3 de « 3D » plonge sous la ligne) : chiffres alignés partout en serif */
+h1, h2, .brand, .label, .pnav a { font-variant-numeric: lining-nums; }
+h1 { font-size: clamp(48px, 8vw, 88px); letter-spacing: -.01em; }
+h2 { font-size: clamp(32px, 4vw, 44px); }
+.count { margin: 12px 0 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* En-tête de catégorie : le titre, et l'éclat du miroir qui portait cette catégorie */
+.cat-head { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 32px; align-items: center; margin-bottom: 40px; }
+.shard {
+  position: relative; transition: transform .45s var(--ease);
+  animation: shard-in .6s var(--ease) backwards;
+  aspect-ratio: 4 / 3; padding: 1px;
+  background: linear-gradient(135deg, rgba(238, 240, 245, .4), rgba(238, 240, 245, .06)); /* tranche du verre */
+  clip-path: var(--shape);
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, .45));
+}
+.shard img { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: var(--shape); }
+.cat-head + .fracture { margin-bottom: 40px; }
+@keyframes shard-in { from { opacity: 0; transform: translateY(12px) rotate(-1.5deg); } }
+@media (max-width: 720px) {
+  .cat-head { grid-template-columns: 1fr; gap: 24px; margin-bottom: 32px; }
+  .shard { max-width: 360px; }
+}
+
+/* Cartes projet : un coin coupé comme un éclat, angle différent d'une carte à l'autre */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 24px; }
+.card {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; position: relative;
+  background: var(--surface);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 24px)), calc(100% - var(--cut, 24px) * 1.6) 100%, 0 100%);
+  transition: background-color .18s var(--ease), transform .45s var(--ease); /* retour au repos, plus lent que le suivi */
+  animation: rise .42s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 45ms); /* backwards : n'écrase pas l'inclinaison ensuite */
+}
+/* Reflet du verre : une lumière douce qui suit le curseur (cartes et éclat d'en-tête) */
+.card::after, .shard::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 55%);
+  transition: opacity .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover::after, .shard:hover::after { opacity: 1; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+/* Vignettes légèrement assourdies : les fonds blancs (logos, pictos, flasques) n'éblouissent plus au milieu des cartes sombres.
+   Elles retrouvent leur éclat au survol. */
+.card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(.88); transition: filter .18s var(--ease); }
+.card span { display: block; padding: 12px 16px 16px; font-size: 15px; color: var(--fg2); transition: color .18s var(--ease); }
+.card:hover, .card:focus-visible { background: var(--raised); }
+.card:hover img, .card:focus-visible img { filter: brightness(1); }
+.card:hover span, .card:focus-visible span { color: var(--fg); }
+.card:focus-visible { outline-offset: -2px; }
+
+/* À propos, contact */
+.about { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: clamp(24px, 5vw, 64px); align-items: start; }
+.portrait { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+@media (max-width: 720px) { .about { grid-template-columns: 1fr; } .portrait { max-width: 280px; } }
+.subtitle { margin: 16px 0 24px; font-size: 15px; color: var(--fg2); }
+.about h2 { margin: 56px 0 16px; font-size: clamp(28px, 3.5vw, 36px); }
+.about h2 + .fracture { margin-bottom: 8px; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { display: grid; grid-template-columns: 160px 1fr; gap: 4px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: 0; }
+.timeline strong { font-weight: 500; display: block; }
+.period { padding-top: 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.org { font-size: 14px; color: var(--fg2); }
+@media (max-width: 560px) { .timeline li { grid-template-columns: 1fr; } }
+.lead { margin: 16px 0 24px; font-size: clamp(17px, 2vw, 19px); line-height: 1.65; max-width: 60ch; color: var(--fg); }
+.btn {
+  display: inline-flex; align-items: center; height: 44px; margin: 8px 0 32px; padding: 0 20px; border-radius: 8px;
+  background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); transition: background-color .16s var(--ease);
+}
+.btn:hover { background: #fff; }
+.btn:active { transform: scale(.98); }
+.socials { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.socials a { font-size: 15px; color: var(--fg2); text-decoration: none; transition: color .16s var(--ease); }
+.socials a:hover { color: var(--accent); }
+
+/* Détail projet */
+dialog {
+  width: min(960px, calc(100% - 32px)); max-height: 90vh; padding: 0;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 16px;
+}
+dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); }
+/* Ouverture : fondu et léger glissement (240 ms). La fermeture est immédiate : la sortie doit être plus rapide. */
+#detail[open] { animation: dlg-in .24s var(--ease); }
+#detail[open]::backdrop { animation: fade .24s ease-out; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+.detail { padding: clamp(24px, 4vw, 40px); animation: fade .2s ease-out; } /* fiche remplacée (projet suivant) : fondu court */
+.detail h2 { margin-bottom: 16px; }
+.detail p { margin: 0 0 12px; max-width: 70ch; color: var(--fg2); }
+.detail img, .detail video { display: block; width: 100%; border-radius: 8px; margin-top: 16px; }
+/* Beaucoup d'images : mosaïque en colonnes, chaque image garde ses proportions (pas de recadrage) */
+.gallery.many { columns: 3 200px; column-gap: 12px; margin-top: 16px; }
+.gallery.many > * { break-inside: avoid; margin: 0 0 12px; }
+.gallery.many > img.wide { column-span: all; } /* 1re image en paysage (planche, vue d'ensemble) : toute la largeur */
+/* Chaque image dans son cadre : les rendus à fond transparent ne se fondent plus les uns dans les autres */
+.gallery img {
+  width: auto; max-width: 100%; margin-inline: auto; /* jamais agrandie au-delà de sa taille réelle (sinon floue) */
+  cursor: zoom-in; margin-top: 20px; border: 1px solid var(--line);
+  background: radial-gradient(circle, #1a1e28, #0b0d14); /* même fond que la visionneuse 3D */
+  transition: border-color .16s var(--ease);
+}
+.gallery img:hover { border-color: var(--edge); }
+/* Avant / après : le rendu dessous, le wireframe dessus, découvert jusqu'au curseur (--pos) */
+.compare {
+  position: relative; display: block; margin-top: 20px; overflow: hidden; border-radius: 8px;
+  border: 1px solid var(--line); cursor: ew-resize; touch-action: pan-y; user-select: none;
+}
+.gallery.many > .compare:first-child { column-span: all; }
+/* Galerie courte : une image verticale ne dépasse pas 80 % de l'écran (sinon un rendu 9:16 devient immense) */
+.gallery:not(.many) > img { max-height: 80vh; }
+.gallery:not(.many) > .compare { width: fit-content; max-width: 100%; margin-inline: auto; }
+.gallery:not(.many) .compare img { width: auto; max-width: 100%; max-height: 80vh; }
+.detail .compare img { display: block; width: 100%; margin: 0; border: 0; border-radius: 0; background: radial-gradient(circle, #1a1e28, #0b0d14); pointer-events: none; }
+.compare .wire { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 0 0 var(--pos)); }
+.knob { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; translate: -1px 0; background: var(--fg); }
+.knob::after { /* poignée : un éclat en losange, comme le reste du site */
+  content: ''; position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; translate: -50% -50%; rotate: 45deg;
+  background: var(--fg); border-radius: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+.knob:focus-visible { outline: none; }
+.knob:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tag { position: absolute; top: 12px; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: var(--fg); background: rgba(11, 13, 20, .7); pointer-events: none; }
+.tag-l { left: 12px; }
+.tag-r { right: 12px; }
+.gallery.many > .compare { margin: 0 0 12px; }
+
+.zoom { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: rgba(5, 6, 10, .95); cursor: zoom-out; }
+.zoom[open] { display: grid; place-items: center; }
+.zoom img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); object-fit: contain; }
+.zoom button {
+  position: fixed; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  background: rgba(17, 20, 28, .8); color: var(--fg); border: 1px solid var(--line); font-size: 28px; line-height: 1;
+  transition: background-color .16s var(--ease);
+}
+.zoom button:hover { background: var(--raised); }
+.zprev { left: 12px; }
+.znext { right: 12px; }
+.zoom.single button { display: none; }
+.videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+.detail .videos video { margin-top: 0; aspect-ratio: 9 / 16; }
+.detail video { aspect-ratio: 16 / 9; object-fit: contain; background: #000; } /* vidéo verticale = bandes noires */
+.close {
+  float: right; position: sticky; top: 0; margin: -8px -8px 0 16px;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  background: var(--raised); color: var(--fg); border: 1px solid var(--line); font-size: 20px;
+  transition: border-color .16s var(--ease);
+}
+.close:hover { border-color: var(--edge); }
+.viewer { width: 100%; aspect-ratio: 4 / 3; margin-top: 16px; border-radius: 8px; background: radial-gradient(circle, #1a1e28, #0b0d14); touch-action: none; }
+.viewer canvas { display: block; width: 100%; height: 100%; }
+.viewer:empty { display: grid; place-items: center; }
+.viewer:empty::after { content: attr(data-loading); color: var(--muted); font-size: 13px; animation: pulse 1.6s ease-in-out infinite; } /* chargement en cours : seul état animé en boucle */
+@keyframes pulse { 50% { opacity: .35; } }
+.small { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+/* Projet précédent / suivant, en bas de la fiche */
+.detail > .fracture { margin-top: 40px; }
+.pnav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+.pnav a { display: grid; gap: 4px; padding: 12px 0; text-decoration: none; font: 500 clamp(20px, 2.4vw, 24px)/1.2 var(--serif); color: var(--fg2); transition: color .16s var(--ease); }
+.pnav a:last-child { text-align: right; }
+.pnav a:hover { color: var(--fg); }
+.pnav span { font: 400 13px var(--sans); color: var(--muted); }
+.pnav a:first-child span::before { content: '← '; }
+.pnav a:last-child span::after { content: ' →'; }
+
+/* Réduire les animations : on garde les fondus (ils aident à comprendre), on retire les mouvements */
+@media (prefers-reduced-motion: reduce) {
+  .card, .shard { animation-name: fade; }
+  #detail[open] { animation-name: fade; }
+}

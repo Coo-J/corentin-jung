@@ -1,0 +1,3 @@
+Modelling of a range of fire hose reel flanges for a fire safety equipment catalogue.
+
+Each model reproduces the shapes and details specific to one manufacturer, so the flanges can be recognised and sorted at a glance in the catalogue.

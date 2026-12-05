@@ -1,0 +1,3 @@
+Vue éclatée d'une colonne sèche, de l'entrée en pied d'immeuble jusqu'aux prises d'étage, réalisée pour un catalogue de matériel incendie.
+
+Comme pour le RIA, elle sert d'index visuel à la catégorie : chaque élément vendu y est repéré, avec la page du catalogue où le trouver.
