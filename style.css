@@ -2,19 +2,20 @@
 @font-face { font-family: 'Cormorant Garamond'; src: url(fonts/cormorant-garamond.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: Inter; src: url(fonts/inter.woff2) format('woff2'); font-weight: 300 500; font-display: swap; }
 
-/* Direction « Éclats » : verre, atelier de nuit, lumière rasante.
-   Neutres froids (encre), un seul accent tiré de la tranche verte du miroir.
-   Signature : la ligne de fracture (.fracture, lien actif du menu). */
+/* Direction « Éclats », palette « Nuit et rouge incendie » : verre, atelier de nuit, lumière rasante.
+   Fond très profond, un seul accent : le rouge qui revient dans tout ton travail.
+   Signature : la ligne de fracture (.fracture, lien actif du menu).
+   Contrastes : titre/carte 17:1, méta/carte 5,9:1, accent/fond 6,6:1. */
 :root {
-  --bg: #0b0d14;        /* page */
-  --surface: #11141c;   /* cartes, fiche projet */
-  --raised: #1a1e28;    /* survol, contrôles */
-  --fg: #eef0f5;        /* texte principal */
-  --fg2: #a3a9b8;       /* texte secondaire */
-  --muted: #7a8296;     /* méta, légendes */
-  --line: rgba(238, 240, 245, .08);
-  --edge: rgba(238, 240, 245, .16);
-  --accent: #8cc5b3;    /* vert d'eau du verre */
+  --bg: #07080d;        /* page */
+  --surface: #10121a;   /* cartes, fiche projet */
+  --raised: #191c26;    /* survol, contrôles */
+  --fg: #f3f4f8;        /* texte principal */
+  --fg2: #a7adbd;       /* texte secondaire */
+  --muted: #8a90a2;     /* méta, légendes */
+  --line: rgba(243, 244, 248, .08);
+  --edge: rgba(243, 244, 248, .16);
+  --accent: #ff5a5f;    /* rouge incendie */
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: Inter, system-ui, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -44,7 +45,7 @@ a { color: inherit; }
   position: fixed; inset: 0 0 auto; z-index: 10;
   display: flex; justify-content: space-between; align-items: center;
   padding: 16px clamp(16px, 4vw, 40px);
-  background: linear-gradient(var(--bg), rgba(11, 13, 20, 0));
+  background: linear-gradient(var(--bg), rgba(7, 8, 13, 0));
 }
 /* Hors accueil, le contenu défile sous le menu : fond plein et filet */
 body:not(.is-home) .nav { background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -155,10 +156,14 @@ h2 { font-size: clamp(32px, 4vw, 44px); }
 /* Vignettes légèrement assourdies : les fonds blancs (logos, pictos, flasques) n'éblouissent plus au milieu des cartes sombres.
    Elles retrouvent leur éclat au survol. */
 .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: brightness(.88); transition: filter .18s var(--ease); }
-.card span { display: block; padding: 12px 16px 16px; font-size: 15px; color: var(--fg2); transition: color .18s var(--ease); }
+/* Nom du projet : serif, couleur principale (17:1) ; la ligne d'infos dessous, avec un point rouge */
+.card .t { display: block; padding: 12px 16px 20px; }
+.card .name { display: block; font: 500 24px/1.15 var(--serif); color: var(--fg); font-variant-numeric: lining-nums; }
+.card .meta { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); transition: color .18s var(--ease); }
+.card .meta::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .card:hover, .card:focus-visible { background: var(--raised); }
 .card:hover img, .card:focus-visible img { filter: brightness(1); }
-.card:hover span, .card:focus-visible span { color: var(--fg); }
+.card:hover .meta, .card:focus-visible .meta { color: var(--fg2); }
 .card:focus-visible { outline-offset: -2px; }
 
 /* À propos, contact */
@@ -209,7 +214,7 @@ dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); 
 .gallery img {
   width: auto; max-width: 100%; margin-inline: auto; /* jamais agrandie au-delà de sa taille réelle (sinon floue) */
   cursor: zoom-in; margin-top: 20px; border: 1px solid var(--line);
-  background: radial-gradient(circle, #1a1e28, #0b0d14); /* même fond que la visionneuse 3D */
+  background: radial-gradient(circle, var(--raised), var(--bg)); /* même fond que la visionneuse 3D */
   transition: border-color .16s var(--ease);
 }
 .gallery img:hover { border-color: var(--edge); }
@@ -223,7 +228,7 @@ dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); 
 .gallery:not(.many) > img { max-height: 80vh; }
 .gallery:not(.many) > .compare { width: fit-content; max-width: 100%; margin-inline: auto; }
 .gallery:not(.many) .compare img { width: auto; max-width: 100%; max-height: 80vh; }
-.detail .compare img { display: block; width: 100%; margin: 0; border: 0; border-radius: 0; background: radial-gradient(circle, #1a1e28, #0b0d14); pointer-events: none; }
+.detail .compare img { display: block; width: 100%; margin: 0; border: 0; border-radius: 0; background: radial-gradient(circle, var(--raised), var(--bg)); pointer-events: none; }
 .compare .wire { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 0 0 var(--pos)); }
 .knob { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; translate: -1px 0; background: var(--fg); }
 .knob::after { /* poignée : un éclat en losange, comme le reste du site */
@@ -232,7 +237,7 @@ dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); 
 }
 .knob:focus-visible { outline: none; }
 .knob:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
-.tag { position: absolute; top: 12px; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: var(--fg); background: rgba(11, 13, 20, .7); pointer-events: none; }
+.tag { position: absolute; top: 12px; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: var(--fg); background: rgba(7, 8, 13, .72); pointer-events: none; }
 .tag-l { left: 12px; }
 .tag-r { right: 12px; }
 .gallery.many > .compare { margin: 0 0 12px; }
@@ -242,7 +247,7 @@ dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); 
 .zoom img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); object-fit: contain; }
 .zoom button {
   position: fixed; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
-  background: rgba(17, 20, 28, .8); color: var(--fg); border: 1px solid var(--line); font-size: 28px; line-height: 1;
+  background: rgba(16, 18, 26, .8); color: var(--fg); border: 1px solid var(--line); font-size: 28px; line-height: 1;
   transition: background-color .16s var(--ease);
 }
 .zoom button:hover { background: var(--raised); }
@@ -259,7 +264,7 @@ dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); 
   transition: border-color .16s var(--ease);
 }
 .close:hover { border-color: var(--edge); }
-.viewer { width: 100%; aspect-ratio: 4 / 3; margin-top: 16px; border-radius: 8px; background: radial-gradient(circle, #1a1e28, #0b0d14); touch-action: none; }
+.viewer { width: 100%; aspect-ratio: 4 / 3; margin-top: 16px; border-radius: 8px; background: radial-gradient(circle, var(--raised), var(--bg)); touch-action: none; }
 .viewer canvas { display: block; width: 100%; height: 100%; }
 .viewer:empty { display: grid; place-items: center; }
 .viewer:empty::after { content: attr(data-loading); color: var(--muted); font-size: 13px; animation: pulse 1.6s ease-in-out infinite; } /* chargement en cours : seul état animé en boucle */

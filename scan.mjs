@@ -28,6 +28,8 @@ for (const cat of dirs('assets')) {
     return {
       title: name.replace(/^\d+\s*[-_.]\s*/, ''), // "01 - Robot" → "Robot" (préfixe = ordre)
       desc: { fr, en: text(`${dir}/en.txt`) || fr },
+      // infos.txt / infos.en.txt : une ligne courte affichée sous le nom sur la carte (type, année, outils…)
+      infos: { fr: text(`${dir}/infos.txt`), en: text(`${dir}/infos.en.txt`) || text(`${dir}/infos.txt`) },
       thumb: thumbFile ? toUrl(thumbFile) : images[0] ?? '',
       images,
       videos: files.filter(f => VIDEO.test(f)).map(f => url('assets', cat, name, ...f.split('/'))),

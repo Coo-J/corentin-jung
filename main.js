@@ -551,7 +551,8 @@ function catPage(id) {
     </header>${fracture}
     <div class="grid">${cat.projects.map((p, i) => `
       <button class="card" type="button" data-c="${cat.id}" data-i="${i}" style="--cut:${CUTS[i % CUTS.length]}px;--i:${Math.min(i, 8)}">
-        <img src="${p.thumb || ph(t(p.title), '#1a1e28')}" alt="" loading="lazy"><span>${t(p.title)}</span>
+        <img src="${p.thumb || ph(t(p.title), '#191c26')}" alt="" loading="lazy">
+        <span class="t"><span class="name">${t(p.title)}</span>${t(p.infos) ? `<span class="meta">${t(p.infos)}</span>` : ''}</span>
       </button>`).join('')}</div></section>`;
 }
 const timeline = (key, items) => `<h2>${t(key)}</h2>${fracture}<ol class="timeline">${items.map(x => `
@@ -568,7 +569,7 @@ const contactPage = () => `<section>
 // Accueil de secours quand le miroir ne peut pas s'afficher.
 const homeFallback = () => `<section><h1>${site.name}</h1><p class="subtitle">${t(site.title)}</p>
   <div class="grid">${categories.map((c, i) => `<a class="card" href="#/c/${c.id}" style="--cut:${CUTS[i % CUTS.length]}px">
-    <img src="${c.cover || c.projects[0]?.thumb || ph(t(c.title), '#1a1e28')}" alt=""><span>${t(c.title)}</span></a>`).join('')}</div></section>`;
+    <img src="${c.cover || c.projects[0]?.thumb || ph(t(c.title), '#191c26')}" alt=""><span class="t"><span class="name">${t(c.title)}</span></span></a>`).join('')}</div></section>`;
 
 // Adresse d'un projet : #/c/<catégorie>/<titre-en-minuscules>
 const slug = p => (typeof p.title === 'string' ? p.title : p.title.fr).normalize('NFD').replace(/[̀-ͯ]/g, '')

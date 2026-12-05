@@ -7,6 +7,10 @@ export default {
         "fr": "",
         "en": ""
       },
+      "infos": {
+        "fr": "Scène 3D · 2024",
+        "en": "3D scene · 2024"
+      },
       "thumb": "assets/3d/CV%203D%20-%202024/thumb.webp",
       "images": [
         "assets/3d/CV%203D%20-%202024/01.webp",
@@ -23,6 +27,10 @@ export default {
       "desc": {
         "fr": "Un extincteur à eau sans fluor, modélisé à partir de l'objet réel, puis mis en scène dans une proposition de couverture pour un catalogue de matériel incendie. La proposition n'a pas été retenue, mais le projet couvre toute la chaîne, du modèle au rendu final.\n\nModélisation sur Blender, textures sur Substance Painter, rendu sur Unreal Engine. L'étiquette et le logo « sans fluor » ont été redessinés sur Illustrator, exportés en alpha puis projetés sur l'extincteur dans Substance.\n\nPour souligner l'argument écologique, l'extincteur est placé en pleine nature : la forêt, l'herbe et les fleurs sont générées de façon procédurale avec les outils PCG d'Unreal.",
         "en": "A fluorine-free water extinguisher, modelled from the real object, then staged in a cover proposal for a fire safety equipment catalogue. The proposal was not selected, but the project covers the whole pipeline, from model to final render.\n\nModelled in Blender, textured in Substance Painter, rendered in Unreal Engine. The label and the \"fluorine-free\" logo were redrawn in Illustrator, exported as alpha masks and projected onto the extinguisher in Substance.\n\nTo bring out the eco-friendly angle, the extinguisher is set in the middle of nature: the forest, grass and flowers are generated procedurally with Unreal's PCG tools."
+      },
+      "infos": {
+        "fr": "Blender · Substance · Unreal",
+        "en": "Blender · Substance · Unreal"
       },
       "thumb": "assets/3d/Extincteur/thumb.webp",
       "images": [
@@ -44,6 +52,10 @@ export default {
       "desc": {
         "fr": "Modélisation d'une gamme de flasques de RIA (robinet d'incendie armé) pour un catalogue de matériel incendie.\n\nChaque modèle reprend les formes et les détails propres à un fabricant, pour qu'on puisse reconnaître et trier les flasques d'un coup d'œil dans le catalogue.",
         "en": "Modelling of a range of fire hose reel flanges for a fire safety equipment catalogue.\n\nEach model reproduces the shapes and details specific to one manufacturer, so the flanges can be recognised and sorted at a glance in the catalogue."
+      },
+      "infos": {
+        "fr": "Catalogue matériel incendie",
+        "en": "Fire safety catalogue"
       },
       "thumb": "assets/3d/Flasque%20RIA/thumb.webp",
       "images": [
@@ -69,6 +81,10 @@ export default {
         "fr": "« All-In », un jeton de poker devenu personnage, créé pour le challenge Gauntlet of Gods. Personnage, carte de jeu, décor de saloon et vidéo de présentation.",
         "en": "\"All-In\", a poker chip turned into a character, made for the Gauntlet of Gods challenge. Character, game card, saloon set and showcase video."
       },
+      "infos": {
+        "fr": "Challenge personnage",
+        "en": "Character challenge"
+      },
       "thumb": "assets/3d/Gauntlet%20of%20Gods/thumb.webp",
       "images": [
         "assets/3d/Gauntlet%20of%20Gods/01-render.webp",
@@ -89,6 +105,10 @@ export default {
         "fr": "Vue éclatée d'une colonne sèche, de l'entrée en pied d'immeuble jusqu'aux prises d'étage, réalisée pour un catalogue de matériel incendie.\n\nComme pour le RIA, elle sert d'index visuel à la catégorie : chaque élément vendu y est repéré, avec la page du catalogue où le trouver.",
         "en": "Exploded view of a dry riser, from the inlet at the foot of the building up to the floor outlets, made for a fire safety equipment catalogue.\n\nAs with the hose reel, it works as a visual index for the category: every item on sale is marked, along with the catalogue page where it can be found."
       },
+      "infos": {
+        "fr": "Vue éclatée · catalogue",
+        "en": "Exploded view · catalogue"
+      },
       "thumb": "assets/3d/Vue%20%C3%89clat%C3%A9e%20Colonne%20s%C3%A8che/thumb.webp",
       "images": [
         "assets/3d/Vue%20%C3%89clat%C3%A9e%20Colonne%20s%C3%A8che/01_Bas.webp",
@@ -105,6 +125,10 @@ export default {
       "desc": {
         "fr": "Vue éclatée d'un RIA (robinet d'incendie armé), pièce par pièce, réalisée pour un catalogue de matériel incendie.\n\nElle sert d'index visuel en ouverture de la catégorie : chaque pièce vendue y est repérée, avec la page du catalogue où la trouver.",
         "en": "Exploded view of a fire hose reel, part by part, made for a fire safety equipment catalogue.\n\nIt works as a visual index at the start of the category: every part on sale is marked, along with the catalogue page where it can be found."
+      },
+      "infos": {
+        "fr": "Vue éclatée · catalogue",
+        "en": "Exploded view · catalogue"
       },
       "thumb": "assets/3d/Vue%20%C3%89clat%C3%A9e%20RIA/thumb.webp",
       "images": [
@@ -132,6 +156,10 @@ export default {
         "fr": "Les deux premières pages de l'agenda que l'entreprise où je travaille offre chaque année à ses partenaires.\n\nLa première est un message adressé aux entreprises partenaires, accompagné de l'équipe et des interlocuteurs à contacter. La seconde fait office d'actualité : elle présente ce que l'entreprise propose de nouveau pour l'année à venir.\n\nDeux éditions, imprimées : 2026, déjà envoyée, et 2027, en cours d'envoi. Réalisé sur Illustrator.",
         "en": "The first two pages of the diary the company I work for gives its partners every year.\n\nThe first is a message to partner companies, along with the team and the people to contact. The second works as a news page: it presents what the company is offering that is new for the coming year.\n\nTwo printed editions: 2026, already sent, and 2027, currently being sent. Made in Illustrator."
       },
+      "infos": {
+        "fr": "Print · Illustrator",
+        "en": "Print · Illustrator"
+      },
       "thumb": "assets/graphisme/Agenda%20Entreprise/thumb.webp",
       "images": [
         "assets/graphisme/Agenda%20Entreprise/2026-1.webp",
@@ -147,6 +175,10 @@ export default {
       "desc": {
         "fr": "Cartes de vœux d'une entreprise de matériel incendie pour 2026 et 2027, recto et verso.\n\n2026 joue la carte des fêtes, avec des équipements de sécurité suspendus comme des décorations de sapin. 2027 prend un ton plus chic, en rouge et or, autour d'une flamme.\n\nLes deux ont été imprimées : 2026 a été envoyée, 2027 est en cours d'envoi. Réalisé sur Illustrator.",
         "en": "New Year cards for a fire safety equipment company, for 2026 and 2027, front and back.\n\n2026 goes festive, with safety equipment hanging like Christmas tree ornaments. 2027 takes a more elegant tone, in red and gold, around a flame.\n\nBoth were printed: 2026 has been sent, 2027 is currently being sent. Made in Illustrator."
+      },
+      "infos": {
+        "fr": "Print · Illustrator",
+        "en": "Print · Illustrator"
       },
       "thumb": "assets/graphisme/Carte%20de%20Voeux/thumb.webp",
       "images": [
@@ -164,6 +196,10 @@ export default {
         "fr": "Couverture du catalogue produits actuel d'une entreprise de matériel incendie, édition d'avril 2026, imprimé et envoyé aux entreprises clientes.\n\nEn première de couverture, une lance à incendie projette les équipements de la gamme. En quatrième, une flasque de RIA (robinet d'incendie armé) devient une roue qui présente les nouveaux produits ajoutés au catalogue cette année-là.\n\nRéalisé sur Illustrator.",
         "en": "Cover of the current product catalogue of a fire safety equipment company, April 2026 edition, printed and sent to client companies.\n\nOn the front, a fire hose sprays out the equipment in the range. On the back, a fire hose reel flange becomes a wheel presenting the new products added to the catalogue that year.\n\nMade in Illustrator."
       },
+      "infos": {
+        "fr": "Catalogue · Illustrator",
+        "en": "Catalogue · Illustrator"
+      },
       "thumb": "assets/graphisme/Couverture%20Catalogue/thumb.webp",
       "images": [
         "assets/graphisme/Couverture%20Catalogue/PRES_Cata_2026-01.webp"
@@ -176,6 +212,10 @@ export default {
       "desc": {
         "fr": "Les Animals, ce sont des logos et des illustrations que je dessine pour les t-shirts de nos équipes de course.\n\nLe bouledogue français à lunettes de soleil a été créé pour un triathlon en relais avec deux amis. Le singe bodybuildé, lui, est né pour un Hyrox en duo avec mon frère. Même style pour les deux : trait épais et couleurs franches, pensé pour l'impression textile.\n\nL'idée est maintenant d'en faire une vraie marque, avec un animal pour chaque nouvelle course. Réalisé sur Illustrator.",
         "en": "Les Animals is a set of logos and illustrations I draw for our race teams' t-shirts.\n\nThe French bulldog in sunglasses was created for a relay triathlon with two friends. The bodybuilding monkey was born for a doubles Hyrox with my brother. Same style for both: bold lines and flat colours, designed for textile printing.\n\nThe plan now is to turn it into a real brand, with a new animal for each race. Made in Illustrator."
+      },
+      "infos": {
+        "fr": "T-shirts · Illustrator",
+        "en": "T-shirts · Illustrator"
       },
       "thumb": "assets/graphisme/Les%20Animals/thumb.webp",
       "images": [
@@ -190,6 +230,10 @@ export default {
       "desc": {
         "fr": "Défi « 1 logo / jour » en avril 2026 : 30 logos en 30 jours, un brief différent chaque jour, du coffee shop à la startup de cybersécurité en passant par un festival de jazz.\n\nRéalisé sur Illustrator.",
         "en": "\"One logo a day\" challenge in April 2026: 30 logos in 30 days, a different brief each day, from a coffee shop to a cybersecurity startup and a jazz festival.\n\nMade in Illustrator."
+      },
+      "infos": {
+        "fr": "30 logos en 30 jours",
+        "en": "30 logos in 30 days"
       },
       "thumb": "assets/graphisme/Logo%20Challenge%20Avril%202026/thumb.webp",
       "images": [
@@ -235,6 +279,10 @@ export default {
         "fr": "Jeu de 18 pictogrammes pour les catégories d'articles du site d'une entreprise de matériel incendie : extincteurs, détection, éclairage de sécurité, robinetterie incendie, premiers secours…\n\nUn trait unique et une seule couleur, pour qu'ils restent lisibles même en très petit. Réalisé sur Illustrator.",
         "en": "A set of 18 pictograms for the article categories of a fire safety equipment company's website: extinguishers, detection, emergency lighting, fire hose equipment, first aid…\n\nA single line weight and a single colour, so they stay readable even at very small sizes. Made in Illustrator."
       },
+      "infos": {
+        "fr": "Pictogrammes web · Illustrator",
+        "en": "Web pictograms · Illustrator"
+      },
       "thumb": "assets/graphisme/Picto/thumb.webp",
       "images": [
         "assets/graphisme/Picto/00-planche.webp",
@@ -268,6 +316,10 @@ export default {
         "fr": "Lily, Milo et Nino : une lapine, un ourson et un petit renne, trois personnages créés de A à Z avec l'IA, de leur design jusqu'aux produits qui les mettent en scène.\n\nChaque personnage a sa fiche de référence et sa planche d'expressions, de vues et de poses, pour qu'il reste le même d'une image à l'autre.\n\nAvec eux sont nés des livres de coloriage : un grand livre de Noël de 60 coloriages, en français et en anglais, et un second sur les fêtes d'hiver. Ils vivent aussi en vidéo, dans des shorts de Noël : le premier présente les trois amis.",
         "en": "Lily, Milo and Nino: a rabbit, a bear cub and a little reindeer, three characters created from scratch with AI, from their design to the products that feature them.\n\nEach character has a reference sheet and a board of expressions, views and poses, so they stay the same from one image to the next.\n\nThey led to colouring books: a big Christmas book with 60 colouring pages, in French and English, and a second one about winter celebrations. They also come to life on video, in Christmas shorts: the first one introduces the three friends."
       },
+      "infos": {
+        "fr": "Personnages, coloriages, shorts",
+        "en": "Characters, colouring books, shorts"
+      },
       "thumb": "assets/ia/LMN/thumb.webp",
       "images": [
         "assets/ia/LMN/01-banniere.webp",
@@ -295,6 +347,10 @@ export default {
         "fr": "Orga. Tout votre voyage, au même endroit.\n\nPréparer un voyage, c’est souvent jongler entre une note pour le budget, une liste pour la valise et un tableau pour le programme. Rien ne se parle, et on finit toujours par oublier quelque chose.\n\nOrga réunit tout dans une seule application et, surtout, relie les morceaux entre eux. Vous ajoutez une visite au planning avec son prix : elle apparaît dans votre budget. Vous notez qu’il faut des chaussures de marche pour la randonnée : Orga vous propose de les mettre dans votre sac.\n\nLe planning vous montre chaque journée heure par heure, et s’ouvre directement sur celle que vous êtes en train de vivre. Le budget sépare ce que vous aviez prévu de ce que vous avez vraiment payé, et vous indique combien il vous reste à dépenser par jour. Le sac se coche deux fois : au départ, puis au moment de refaire votre valise pour rentrer, pour ne rien laisser à l’hôtel.\n\nVous ne partez jamais d’une page blanche. Des catalogues vous proposent les objets et les dépenses les plus courants, il suffit de toucher.\n\nEt nul besoin de créer un compte. Vos voyages restent sur votre téléphone, s’utilisent sans réseau, et se sauvegardent dans un fichier que vous rangez où vous voulez.",
         "en": "Orga. Your whole trip, in one place.\n\nPlanning a trip usually means juggling a note for the budget, a packing list and a spreadsheet for the schedule. None of them talk to each other, and something always gets forgotten.\n\nOrga brings everything into a single app and, above all, connects the pieces. Add a visit to your schedule with its price: it shows up in your budget. Note that you need hiking boots for the walk: Orga offers to put them in your bag.\n\nThe schedule shows each day hour by hour, and opens straight on the day you are living. The budget separates what you planned from what you actually paid, and tells you how much you have left to spend per day. The bag gets checked twice: when you leave, and again when you repack to go home, so nothing stays behind at the hotel.\n\nYou never start from a blank page. Catalogues suggest the most common items and expenses, just tap to add them.\n\nAnd there is no account to create. Your trips stay on your phone, work offline, and are backed up to a file you keep wherever you like."
       },
+      "infos": {
+        "fr": "Application mobile",
+        "en": "Mobile app"
+      },
       "thumb": "assets/ia/Orga/thumb.webp",
       "images": [
         "assets/ia/Orga/mobile/01-accueil.webp",
@@ -317,6 +373,10 @@ export default {
       "desc": {
         "fr": "Roamly, toutes les aventures outdoor sur une seule carte.\n\nPréparer une sortie en montagne, c’est souvent jongler entre dix sites, des PDF d’offices de tourisme et des forums. Roamly réunit tout au même endroit : treks, randonnées, via ferrata, road trips et lieux à visiter, sur une carte interactive.\n\nChaque itinéraire a sa fiche claire : distance, dénivelé, altitudes, difficulté, tracé sur la carte et profil de dénivelé. On filtre par pays ou par activité, on passe de la liste à la carte en un clic, et on garde ses envies dans des listes « À faire » et « Déjà fait ».\n\nAvec MooveMate, on peut proposer une sortie ou en rejoindre une pour ne plus partir seul.\n\nLe site est pensé pour le terrain : il s’utilise aussi bien sur téléphone que sur ordinateur.\n\nEt parce que la confiance compte, Roamly ne revend aucune donnée de ses utilisateurs : pas de publicité ciblée, et un compte protégé par une double authentification.",
         "en": "Roamly, every outdoor adventure on a single map.\n\nPlanning a mountain outing usually means juggling ten websites, tourist office PDFs and forums. Roamly brings it all together: treks, hikes, via ferratas, road trips and places to visit, on one interactive map.\n\nEvery route has a clear page: distance, elevation gain, altitudes, difficulty, the track on the map and an elevation profile. You can filter by country or activity, switch from list to map in one click, and keep your ideas in “To do” and “Done” lists.\n\nWith MooveMate, you can suggest an outing or join one, so you never have to go alone.\n\nThe site is built for the field: it works just as well on a phone as on a computer.\n\nAnd because trust matters, Roamly never sells its users’ data: no targeted ads, and accounts protected by two-factor authentication."
+      },
+      "infos": {
+        "fr": "Site web",
+        "en": "Website"
       },
       "thumb": "assets/ia/Roamly/thumb.webp",
       "images": [
