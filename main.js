@@ -308,19 +308,23 @@ function orderCracks(at) {
 function layout() {
   const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), visW = visH * camera.aspect;
   const N = catShards.length, portrait = camera.aspect < 0.9;
-  const slot = portrait ? (visH * 0.74) / N : (visW * 0.82) / N;
-  const size = Math.min(slot * (portrait ? 0.68 : 0.78), portrait ? visW * 0.62 : visH * 0.6);
+  // Portrait (téléphone) : les éclats s'empilent. On garde de l'air entre eux pour le nom de chaque catégorie
+  // (éclats plus petits que la case), on descend la colonne sous le menu et on aplatit l'arc
+  // (sinon les éclats du haut et du bas reculent et rapetissent).
+  const slot = portrait ? (visH * 0.78) / N : (visW * 0.82) / N;
+  const size = Math.min(slot * (portrait ? 0.56 : 0.78), portrait ? visW * 0.56 : visH * 0.6);
   catShards.forEach((s, i) => {
     const o = (i + 0.5) * slot - (slot * N) / 2, u = N > 1 ? o / ((slot * (N - 1)) / 2) : 0; // u : -1..1
     // en arc : les éclats extérieurs reculent et se tournent vers le centre
-    s.target.set(portrait ? 0 : o, portrait ? -o + visH * 0.03 : visH * 0.04, 0.4 - u * u * 1.4);
+    s.target.set(portrait ? 0 : o, portrait ? -o - visH * 0.03 : visH * 0.04, 0.4 - u * u * (portrait ? 0.5 : 1.4));
     s.ts = size / s.maxDim;
     s.size = size;
     s.tq.setFromEuler(new THREE.Euler(portrait ? -u * 0.12 : 0, portrait ? 0 : -u * 0.45, s.tilt));
   });
   shards.filter(s => !s.cat).forEach((s, i) => {
     const a = catShards[i % N], r = size * (0.5 + s.r * 0.4);
-    s.target.set(a.target.x + Math.cos(s.phase) * r, a.target.y + Math.sin(s.phase) * r * 0.9, a.target.z + s.z - 0.4);
+    // portrait : petits éclats étalés sur les côtés (il y a de la place en largeur, pas en hauteur)
+    s.target.set(a.target.x + Math.cos(s.phase) * r * (portrait ? 1.3 : 1), a.target.y + Math.sin(s.phase) * r * (portrait ? 0.5 : 0.9), a.target.z + s.z - 0.4);
     s.ts = (size * (0.16 + s.r * 0.2)) / s.maxDim;
     s.tq.setFromEuler(new THREE.Euler(s.spin.x * 0.25, s.spin.y * 0.25, s.spin.z * 0.5));
   });
