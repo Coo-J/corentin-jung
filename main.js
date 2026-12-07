@@ -5,10 +5,10 @@ import { site, categories } from './data.js';
 /* ---------- Langue ---------- */
 const STR = {
   fr: { about: 'À propos', contact: 'Contact', hintHover: 'Cliquez sur le miroir', tagline: 'Infographiste · 3D, graphisme et image IA', hintTouch: 'Touchez le miroir',
-    projects: 'projets', prevProject: 'Projet précédent', nextProject: 'Projet suivant', image: 'image', render: 'Rendu', wire: 'Wireframe', close: 'Fermer', prev: 'Précédente', next: 'Suivante', experience: 'Expérience', education: 'Formation', model: 'Modèle 3D · glissez pour tourner', loading: 'Chargement du modèle 3D…',
+    projects: 'projets', prevProject: 'Projet précédent', openProject: 'Voir le projet', exHint: 'Glissez pour changer', nextProject: 'Projet suivant', image: 'image', render: 'Rendu', wire: 'Wireframe', close: 'Fermer', prev: 'Précédente', next: 'Suivante', experience: 'Expérience', education: 'Formation', model: 'Modèle 3D · glissez pour tourner', loading: 'Chargement du modèle 3D…',
     contactText: 'Une idée, une collaboration, une question ? Écrivez-moi.' },
   en: { about: 'About', contact: 'Contact', hintHover: 'Click the mirror', tagline: 'CG artist · 3D, graphic design and AI imagery', hintTouch: 'Tap the mirror',
-    projects: 'projects', prevProject: 'Previous project', nextProject: 'Next project', image: 'image', render: 'Render', wire: 'Wireframe', close: 'Close', prev: 'Previous', next: 'Next', experience: 'Experience', education: 'Education', model: '3D model · drag to rotate', loading: 'Loading 3D model…',
+    projects: 'projects', prevProject: 'Previous project', openProject: 'View project', exHint: 'Swipe to browse', nextProject: 'Next project', image: 'image', render: 'Render', wire: 'Wireframe', close: 'Close', prev: 'Previous', next: 'Next', experience: 'Experience', education: 'Education', model: '3D model · drag to rotate', loading: 'Loading 3D model…',
     contactText: 'An idea, a collaboration, a question? Write to me.' },
 };
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
@@ -355,7 +355,7 @@ let impactTime = -1;
 const uTime = { value: 0 };
 const BEAM_SRC = new THREE.Vector3(-6, 7.5, -1.2), BEAM_DIR = new THREE.Vector3(0.55, -1, 0.05).normalize(), BEAM_TAN = 0.17;
 key.position.set(BEAM_SRC.x, BEAM_SRC.y, 6); // la lumière principale vient du faisceau
-function beam(src, dir, len, tan, opacity) {
+function beam(src, dir, len, tan, opacity, target = scene) { // target : scène de l'accueil, ou celle de l'explorateur
   const geo = new THREE.ConeGeometry(len * tan, len, 48, 1, true).translate(0, -len / 2, 0); // sommet = source
   const mat = new THREE.ShaderMaterial({
     uniforms: { uTime, uOpacity: { value: opacity }, uColor: { value: new THREE.Color('#dde8ff') } },
@@ -378,7 +378,7 @@ function beam(src, dir, len, tan, opacity) {
   const m = new THREE.Mesh(geo, mat);
   m.position.copy(src);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
-  scene.add(m);
+  target.add(m);
 }
 beam(BEAM_SRC, BEAM_DIR, 18, BEAM_TAN, 0.24);
 beam(BEAM_SRC.clone().add(new THREE.Vector3(1.4, 0, 0.6)), BEAM_DIR.clone().add(new THREE.Vector3(0.12, 0, 0.04)).normalize(), 17, 0.08, 0.12);
@@ -535,25 +535,243 @@ $('#brand').addEventListener('click', () => { if (document.body.classList.contai
 const page = $('#page');
 const socials = () => `<ul class="socials">${site.socials.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a></li>`).join('')}</ul>`;
 const fracture = '<div class="fracture" aria-hidden="true"></div>';
-// Formes d'éclats (une par catégorie) et angles de coupe des cartes : variés mais fixes d'une visite à l'autre
-const SHARDS = ['polygon(6% 0, 100% 10%, 92% 100%, 0 84%)', 'polygon(0 8%, 88% 0, 100% 76%, 10% 100%)', 'polygon(12% 0, 100% 0, 94% 88%, 0 100%)'];
+// Angles de coupe des cartes (accueil de secours sans 3D)
 const CUTS = [24, 32, 20, 36, 28, 16];
+const pad2 = n => String(n + 1).padStart(2, '0');
 
+/* ---------- Formes d'éclats ----------
+   Chaque projet a sa forme « naturelle » : 5 à 8 sommets autour d'une ellipse, rayons irréguliers.
+   La graine vient du nom du projet : aléatoire, mais identique d'une visite à l'autre,
+   et la même dans l'explorateur 3D et sur la fiche du projet. */
+const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+const rng = seed => () => { // mulberry32
+  seed = (seed + 0x6D2B79F5) | 0;
+  let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
+function shardShape(p) {
+  const r = rng(hash(slug(p))), n = 5 + Math.floor(r() * 4), a0 = r() * Math.PI * 2, pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = a0 + ((k + (r() - 0.5) * 0.6) / n) * Math.PI * 2, rad = 0.78 + r() * 0.22; // décalage < 1/2 pas : l'ordre des sommets est conservé
+    pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+  }
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+  return pts.map(([x, y]) => [(x - x0) / w, (y - y0) / h]); // dans [0,1]², y vers le haut
+}
+const clipOf = pts => `polygon(${pts.map(([x, y]) => `${(x * 100).toFixed(1)}% ${((1 - y) * 100).toFixed(1)}%`).join(', ')})`;
+
+/* ---------- Explorateur d'éclats (page catégorie) ----------
+   Inspiré d'un portfolio WebGL où des objets flottent dans le noir : chaque projet est un éclat de miroir
+   avec sa vignette, entouré de petits éclats qui flottent. Le projet actif vient au centre, encadré d'un viseur fin.
+   On change de projet à la molette, au glissement, aux flèches ou par la liste. */
 function catPage(id) {
-  const ci = categories.findIndex(c => c.id === id), cat = categories[ci];
+  const cat = categories.find(c => c.id === id);
   if (!cat) return null;
-  // L'éclat montre une autre image du 1er projet que sa vignette, sinon la carte juste en dessous la répète
-  const p0 = cat.projects[0], cover = cat.cover || p0?.images[1] || p0?.thumb;
-  return `<section class="cat">
-    <header class="cat-head">
-      <div><h1>${t(cat.title)}</h1><p class="count">${cat.projects.length} ${t('projects')}</p></div>
-      ${cover ? `<div class="shard" style="--shape:${SHARDS[ci % SHARDS.length]}" aria-hidden="true"><img src="${cover}" alt=""></div>` : ''}
-    </header>${fracture}
-    <div class="grid">${cat.projects.map((p, i) => `
-      <button class="card" type="button" data-c="${cat.id}" data-i="${i}" style="--cut:${CUTS[i % CUTS.length]}px;--i:${Math.min(i, 8)}">
-        <img src="${p.thumb || ph(t(p.title), '#191c26')}" alt="" loading="lazy">
-        <span class="t"><span class="name">${t(p.title)}</span>${t(p.infos) ? `<span class="meta">${t(p.infos)}</span>` : ''}</span>
-      </button>`).join('')}</div></section>`;
+  const P = cat.projects;
+  if (no3d) return `<section class="cat"><h1>${t(cat.title)}</h1><p class="count">${P.length} ${t('projects')}</p>
+    <div class="grid">${P.map((p, i) => `<button class="card" type="button" data-c="${cat.id}" data-i="${i}" style="--cut:${CUTS[i % CUTS.length]}px">
+      <img src="${p.thumb}" alt="" loading="lazy"><span class="t"><span class="name">${t(p.title)}</span>${t(p.infos) ? `<span class="meta">${t(p.infos)}</span>` : ''}</span></button>`).join('')}</div></section>`;
+  return `<section class="explorer" data-c="${cat.id}">
+    <div class="ex-hud" aria-hidden="true"><div class="ex-ring"></div><div class="ex-frame"><span class="ex-tag"><b></b><span class="lbl"></span></span></div></div>
+    <aside class="ex-side"><h1>${t(cat.title)}</h1><p class="lbl">${P.length} ${t('projects')}</p>
+      <ol class="ex-list">${P.map((p, i) => `<li><button type="button" data-i="${i}"><span class="idx">${pad2(i)}</span>${t(p.title)}</button></li>`).join('')}</ol></aside>
+    <footer class="ex-bar"><span class="lbl ex-count"></span><span class="lbl ex-hint">${t('exHint')}</span>
+      <button class="sb-open" type="button" data-open>${t('openProject')} <span aria-hidden="true">→</span></button></footer>
+  </section>`;
+}
+
+const EX = { items: [], pos: 0, target: 0, cur: -1, mx: 0, my: 0, running: false };
+const SW = 3.2, SH = 2.4; // taille de l'éclat (4:3, comme les vignettes)
+function initExplorer() {
+  if (EX.renderer) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ex-canvas';
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene();
+  sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  // Tranche verte du verre (comme le miroir de l'accueil), petits éclats argentés, reflet qui glisse
+  EX.edgeMat = new THREE.MeshPhysicalMaterial({ color: '#4d8473', emissive: '#08181a', roughness: 0.1, clearcoat: 1, ior: 1.5 });
+  EX.fragMat = new THREE.MeshPhysicalMaterial({ color: '#cfd6dc', metalness: 1, roughness: 0.16, side: THREE.DoubleSide });
+  // Lumière : le système de l'accueil, réutilisé tel quel
+  // · la double bande de reflet du miroir (bandTex), qui suit la souris
+  // · les deux faisceaux volumétriques et la poussière qui s'allume en les traversant (même matériau)
+  // · le halo derrière le miroir, et les lumières chaude (faisceau) et froide (contre-jour) pour la tranche
+  EX.sheenMat = fxMat(bandTex);
+  EX.sheenMat.opacity = 0.9;
+  beam(BEAM_SRC, BEAM_DIR, 18, BEAM_TAN, 0.24, sc);
+  beam(BEAM_SRC.clone().add(new THREE.Vector3(1.4, 0, 0.6)), BEAM_DIR.clone().add(new THREE.Vector3(0.12, 0, 0.04)).normalize(), 17, 0.08, 0.12, sc);
+  const exDust = new THREE.Points(dustGeo, dustMat);
+  exDust.frustumCulled = false;
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(SW * 2.6, SH * 2.4), fxMat(glowMat.map)); // derrière l'éclat actif (toujours au centre)
+  halo.position.z = -0.6;
+  sc.add(exDust, halo, key.clone(), rim.clone());
+  Object.assign(EX, { renderer: r, scene: sc, camera: cam, canvas, clock: new THREE.Clock(), loader: new THREE.TextureLoader(), ray: new THREE.Raycaster() });
+
+  // Molette / pavé tactile : défilement continu, puis on se cale sur le projet le plus proche
+  let snapT;
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    exTo(EX.target + d / 300, false);
+    clearTimeout(snapT); snapT = setTimeout(() => exTo(Math.round(EX.target)), 140);
+  }, { passive: false });
+  // Glisser (souris ou doigt) ; un appui sans glissement = clic sur un éclat
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { y: e.clientY, t: EX.target, moved: false }; });
+  canvas.addEventListener('pointermove', e => {
+    const rc = canvas.getBoundingClientRect();
+    EX.mx = ((e.clientX - rc.left) / rc.width) * 2 - 1; EX.my = -(((e.clientY - rc.top) / rc.height) * 2 - 1);
+    if (drag) { // défilement vertical : on tire vers le haut pour le projet suivant
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dy) > 6) drag.moved = true;
+      if (drag.moved) exTo(drag.t - dy / Math.max(140, rc.height / 5), false);
+    } else canvas.style.cursor = exHit(e) >= 0 ? 'pointer' : '';
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    if (moved) return exTo(Math.round(EX.target));
+    const i = exHit(e);
+    if (i < 0) return;
+    if (i === EX.cur) exOpen(i); else exTo(i);
+  });
+  canvas.addEventListener('pointercancel', () => { drag = null; exTo(Math.round(EX.target)); });
+}
+function exHit(e) {
+  const rc = EX.canvas.getBoundingClientRect();
+  EX.ray.setFromCamera(new THREE.Vector2(((e.clientX - rc.left) / rc.width) * 2 - 1, -(((e.clientY - rc.top) / rc.height) * 2 - 1)), EX.camera);
+  const hit = EX.ray.intersectObjects(EX.items.filter(it => it.group.visible).map(it => it.mesh), false)[0];
+  return hit ? hit.object.userData.i : -1;
+}
+function exTo(v, snap = true) {
+  const n = EX.items.length;
+  EX.target = Math.max(0, Math.min(n - 1, snap ? Math.round(v) : v));
+}
+function exOpen(i) {
+  const host = page.querySelector('.explorer');
+  if (!host) return;
+  viaCard = true;
+  location.hash = `#/c/${host.dataset.c}/${slug(categories.find(c => c.id === host.dataset.c).projects[i])}`;
+}
+function exBuild(cat) {
+  EX.items.forEach(it => { EX.scene.remove(it.group); it.dispose(); });
+  EX.items = cat.projects.map((p, i) => {
+    const pts = shardShape(p), shape = new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2((u - 0.5) * SW, (v - 0.5) * SH)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.014, bevelSegments: 1 });
+    geo.translate(0, 0, -0.025);
+    const ps = geo.attributes.position, uv = geo.attributes.uv; // vignette posée sur la face (cadrage 4:3 identique)
+    for (let k = 0; k < ps.count; k++) uv.setXY(k, ps.getX(k) / SW + 0.5, ps.getY(k) / SH + 0.5);
+    const tex = EX.loader.load(p.thumb);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const face = new THREE.MeshBasicMaterial({ map: tex });
+    const mesh = new THREE.Mesh(geo, [face, EX.edgeMat]);
+    mesh.userData.i = i;
+    const sheenGeo = new THREE.ShapeGeometry(shape), sheen = new THREE.Mesh(sheenGeo, EX.sheenMat);
+    const su = sheenGeo.attributes.uv, sp = sheenGeo.attributes.position; // UV 0..1 sur l'éclat : une seule bande de reflet
+    for (let k = 0; k < sp.count; k++) su.setXY(k, sp.getX(k) / SW + 0.5, sp.getY(k) / SH + 0.5);
+    sheen.position.z = 0.045;
+    const group = new THREE.Group();
+    group.add(mesh, sheen);
+    // Petits éclats qui flottent autour, forme et orbite tirées de la même graine
+    const r = rng(hash(slug(p)) ^ 0x9e3779b9), frags = [];
+    for (let f = 0; f < 7; f++) {
+      const s = 0.08 + r() * 0.22, m = 3 + Math.floor(r() * 2), fp = [];
+      for (let k = 0; k < m; k++) { const a = (k / m + r() * 0.15) * Math.PI * 2; fp.push(new THREE.Vector2(Math.cos(a) * s * (0.6 + r() * 0.4), Math.sin(a) * s)); }
+      const fm = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(fp), { depth: 0.01, bevelEnabled: false }), EX.fragMat);
+      fm.userData = { a: r() * Math.PI * 2, rad: 2 + r() * 0.8, sp: (0.08 + r() * 0.12) * (r() < 0.5 ? -1 : 1), z: (r() - 0.5) * 1.4, spin: r() * 2 };
+      group.add(fm); frags.push(fm);
+    }
+    EX.scene.add(group);
+    return { group, mesh, frags, tilt: (r() - 0.5) * 0.14,
+      dispose() { geo.dispose(); sheenGeo.dispose(); tex.dispose(); face.dispose(); frags.forEach(f => f.geometry.dispose()); } };
+  });
+  EX.catId = cat.id;
+}
+function exResize() {
+  const host = page.querySelector('.explorer');
+  if (!host || !EX.renderer) return;
+  const w = host.clientWidth, h = host.clientHeight, a = w / h, tan = Math.tan(THREE.MathUtils.degToRad(17.5));
+  EX.renderer.setSize(w, h, false);
+  EX.camera.aspect = a;
+  // Recul : l'éclat actif tient en hauteur et en largeur (sur téléphone, c'est la largeur qui décide)
+  EX.camera.position.set(a > 1.2 ? -1.1 : 0, 0.15, Math.max(SH * 2.1 / 2 / tan, (SW * (a > 1 ? 1.55 : 1.3)) / a / 2 / tan));
+  EX.camera.updateProjectionMatrix();
+  EX.spread = SH * (a < 1 ? 1.5 : 1.15); // écart vertical entre deux éclats (plus grand sur téléphone : le titre se place dessous)
+}
+// Après chaque affichage d'une page : si c'est une catégorie, on y installe la scène
+function mountExplorer(i = 0) {
+  const host = page.querySelector('.explorer');
+  if (!host) { if (EX.running) { EX.renderer.setAnimationLoop(null); EX.running = false; } return; }
+  initExplorer();
+  if (EX.catId !== host.dataset.c) exBuild(categories.find(c => c.id === host.dataset.c));
+  host.prepend(EX.canvas);
+  EX.pos = EX.target = i; EX.cur = -1;
+  exResize();
+  EX.clock.getDelta();
+  EX.renderer.setAnimationLoop(exFrame); EX.running = true;
+}
+addEventListener('resize', exResize);
+const v3 = new THREE.Vector3();
+function exFrame() {
+  if (dlg.open) return; // fiche ouverte par-dessus : on ne dessine rien
+  const dt = Math.min(EX.clock.getDelta(), 0.05), time = EX.clock.elapsedTime;
+  EX.pos = reduced ? EX.target : EX.pos + (EX.target - EX.pos) * Math.min(1, dt * 5);
+  EX.items.forEach((it, i) => {
+    const d = i - EX.pos, ad = Math.abs(d), g = it.group, act = Math.max(0, 1 - ad * 2);
+    g.visible = ad < 3.2;
+    if (!g.visible) return;
+    const bob = reduced ? 0 : Math.sin(time * 0.8 + i * 1.7) * 0.06;
+    // défilement vertical : les voisins sont au-dessus et en dessous, reculés et basculés vers l'arrière
+    g.position.set(d * 0.3, -d * EX.spread + bob, -ad * 2.2);
+    g.rotation.set(d * 0.45 + EX.my * 0.1 * act, 0.12 + EX.mx * 0.16 * act - d * 0.08, it.tilt);
+    g.scale.setScalar(1 - Math.min(ad, 2) * 0.17);
+    it.frags.forEach(f => {
+      const u = f.userData, a = u.a + (reduced ? 0 : time * u.sp);
+      f.position.set(Math.cos(a) * u.rad * 1.15, Math.sin(a) * u.rad * 0.75, u.z + Math.sin(a * 2) * 0.3);
+      f.rotation.set(u.spin + (reduced ? 0 : time * 0.4), u.spin * 2 + (reduced ? 0 : time * 0.3), 0);
+    });
+  });
+  // Reflet : même règle que le miroir de l'accueil (suit la souris, dérive seul au toucher), décalé au défilement
+  const bx = (touch ? Math.sin(time * 0.35) * 0.55 : -EX.mx * 0.55 + EX.my * 0.15) + EX.pos * 0.25;
+  EX.sheenMat.map.offset.x += (bx - EX.sheenMat.map.offset.x) * 0.08;
+  uTime.value = time; // faisceaux et poussière partagés avec l'accueil (qui est à l'arrêt ici)
+  dustMat.uniforms.uImpactT.value = -1;
+  EX.renderer.render(EX.scene, EX.camera);
+  exHud();
+}
+// Viseur : un cadre fin autour de l'éclat actif, un grand cercle discret, le titre au-dessus
+function exHud() {
+  const host = page.querySelector('.explorer');
+  if (!host) return;
+  const cur = Math.round(EX.pos), it = EX.items[cur];
+  if (!it) return;
+  if (cur !== EX.cur) {
+    EX.cur = cur;
+    const p = categories.find(c => c.id === host.dataset.c).projects[cur];
+    host.querySelector('.ex-tag b').textContent = t(p.title);
+    host.querySelector('.ex-tag .lbl').textContent = t(p.infos) || '';
+    host.querySelector('.ex-count').textContent = `${pad2(cur)} / ${pad2(EX.items.length - 1)}`;
+    host.querySelectorAll('.ex-list button').forEach((b, k) => b.toggleAttribute('aria-current', k === cur));
+    host.querySelector('[data-open]').setAttribute('aria-label', `${t('openProject')} : ${t(p.title)}`);
+  }
+  const bb = it.mesh.geometry.boundingBox ?? (it.mesh.geometry.computeBoundingBox(), it.mesh.geometry.boundingBox);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < 8; k++) {
+    v3.set(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).applyMatrix4(it.mesh.matrixWorld).project(EX.camera);
+    x0 = Math.min(x0, v3.x); x1 = Math.max(x1, v3.x); y0 = Math.min(y0, v3.y); y1 = Math.max(y1, v3.y);
+  }
+  const w = host.clientWidth, h = host.clientHeight, pad = 14;
+  const L = (x0 + 1) / 2 * w - pad, R = (x1 + 1) / 2 * w + pad, T = (1 - y1) / 2 * h - pad, B = (1 - y0) / 2 * h + pad;
+  const hud = host.querySelector('.ex-hud'), fr = hud.querySelector('.ex-frame'), ring = hud.querySelector('.ex-ring');
+  fr.style.transform = `translate(${L}px, ${T}px)`; fr.style.width = `${R - L}px`; fr.style.height = `${B - T}px`;
+  const D = Math.hypot(R - L, B - T) * 1.15;
+  ring.style.transform = `translate(${(L + R) / 2 - D / 2}px, ${(T + B) / 2 - D / 2}px)`; ring.style.width = ring.style.height = `${D}px`;
+  hud.classList.toggle('on', Math.abs(EX.pos - EX.target) < 0.04 && Number.isInteger(EX.target));
 }
 const timeline = (key, items) => `<h2>${t(key)}</h2>${fracture}<ol class="timeline">${items.map(x => `
   <li><span class="period">${t(x.period)}</span><div><strong>${t(x.role)}</strong><span class="org">${x.org}</span></div></li>`).join('')}</ol>`;
@@ -575,12 +793,14 @@ const homeFallback = () => `<section><h1>${site.name}</h1><p class="subtitle">${
 const slug = p => (typeof p.title === 'string' ? p.title : p.title.fr).normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 console.assert(slug({ title: 'Défi « Été » 2026' }) === 'defi-ete-2026', 'slug');
+console.assert(shardShape({ title: 'Test' }).every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1), 'shardShape');
 
 const parse = () => (location.hash.slice(1) || '/').split('/').slice(1);
 function renderPage([a, b]) {
   const html = !a ? homeFallback() : a === 'c' ? catPage(b) : a === 'about' ? aboutPage() : a === 'contact' ? contactPage() : null;
   if (html === null) { location.hash = '#/'; return; }
   page.innerHTML = html;
+  mountExplorer(Math.round(EX.target)); // page réaffichée (langue, photo absente) : l'explorateur garde son projet
 }
 
 function markNav() {
@@ -600,7 +820,7 @@ function route() {
     if (wasHome === false) setTimeout(rebuild, 350); // retour à l'accueil : le miroir se recolle
   } else {
     renderer.setAnimationLoop(null); // pas de rendu 3D hors accueil (batterie)
-    if (key !== shown) { renderPage(parts); scrollTo(0, 0); } // ouvrir/fermer un projet ne recharge pas la liste
+    if (key !== shown) { EX.target = 0; renderPage(parts); scrollTo(0, 0); } // ouvrir/fermer un projet ne recharge pas la liste
   }
   wasHome = home;
   shown = home && !no3d ? null : key;
@@ -632,16 +852,29 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
 const dlg = $('#detail');
 let cleanupViewer = null, viaCard = false;
 page.addEventListener('click', e => {
-  const card = e.target.closest('button.card');
+  const item = e.target.closest('.ex-list button');
+  if (item) return exTo(+item.dataset.i);
+  if (e.target.closest('[data-open]')) return exOpen(EX.cur);
+  const card = e.target.closest('button.card'); // accueil de secours sans 3D
   if (!card) return;
   viaCard = true;
-  location.hash = `#/c/${card.dataset.c}/${slug(categories.find(c => c.id === card.dataset.c).projects[card.dataset.i])}`;
+  location.hash = `#/c/${card.dataset.c}/${slug(categories.find(x => x.id === card.dataset.c).projects[card.dataset.i])}`;
+});
+// Explorateur : flèches du clavier (Entrée ouvre le projet actif via le bouton « Voir le projet »)
+addEventListener('keydown', e => {
+  if (dlg.open || !page.querySelector('.explorer') || e.target.closest?.('input, textarea')) return;
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (step) { e.preventDefault(); exTo(Math.round(EX.target) + step); }
 });
 // La fiche suit l'adresse : lien direct, bouton retour du navigateur ou du téléphone.
 function syncDetail([a, b, s]) {
   const cat = a === 'c' && categories.find(c => c.id === b);
   const i = cat && s ? cat.projects.findIndex(p => slug(p) === s) : -1;
-  if (i >= 0) { if (!dlg.open || dlg.dataset.p !== `${b}/${s}`) openDetail(cat, i); return; } // autre projet : on remplace la fiche
+  if (i >= 0) {
+    if (page.querySelector(`.explorer[data-c="${b}"]`)) EX.pos = EX.target = i; // au retour, l'explorateur montre ce projet
+    if (!dlg.open || dlg.dataset.p !== `${b}/${s}`) openDetail(cat, i); // autre projet : on remplace la fiche
+    return;
+  }
   if (zoom.open) zoom.close();
   if (dlg.open) dlg.close();
   if (s && cat) history.replaceState(null, '', `#/c/${b}`); // projet inconnu : on reste sur la catégorie
@@ -688,9 +921,17 @@ function openDetail(cat, i) {
   const pnav = n > 1 ? `${fracture}<nav class="pnav" aria-label="${t('projects')}">
       <a href="#/c/${cat.id}/${slug(prev)}" data-step><span>${t('prevProject')}</span>${t(prev.title)}</a>
       <a href="#/c/${cat.id}/${slug(next)}" data-step><span>${t('nextProject')}</span>${t(next.title)}</a></nav>` : '';
+  // En-tête plein cadre, même langage que l'étagère : image du projet floutée en fond, l'éclat incliné,
+  // le titre en grand et des libellés à chasse fixe.
   dlg.innerHTML = `<div class="detail">
-    <button class="close" type="button" aria-label="${t('close')}">×</button>
-    <h2 id="detail-title">${t(p.title)}</h2>${t(p.desc).split(/\n\s*\n/).map(x => `<p>${x}</p>`).join('')}
+    <div class="d-bar"><span class="lbl">${t(cat.title)} <span class="d-count">${pad2(i)} / ${pad2(n - 1)}</span></span>
+      <button class="close" type="button">${t('close')} <span aria-hidden="true">×</span></button></div>
+    <header class="d-hero" style="--hero:url('${p.thumb}')">
+      <div class="d-hero-bg" aria-hidden="true"></div>
+      <div class="d-title"><h2 id="detail-title">${t(p.title)}</h2>${t(p.infos) ? `<p class="lbl">${t(p.infos)}</p>` : ''}</div>
+      <div class="d-glass" style="--shape:${clipOf(shardShape(p))}" aria-hidden="true"><span class="glass-in"><img src="${p.thumb}" alt=""></span></div>
+    </header>
+    <div class="detail-body">${t(p.desc).split(/\n\s*\n/).map(x => `<p>${x}</p>`).join('')}
     ${p.model ? `<div class="viewer" data-loading="${t('loading')}"></div><p class="small">${t('model')}</p>` : ''}
     ${(v => v.length === 1
       ? `<video src="${v[0]}#t=0.5" controls playsinline preload="metadata"></video>` // aperçu tiré de la vidéo, pas de la vignette (déjà dans la galerie)
@@ -698,7 +939,7 @@ function openDetail(cat, i) {
       : `<div class="videos">${v.map(src => `<video src="${src}#t=0.5" controls playsinline preload="metadata"></video>`).join('')}</div>`
     )(p.videos ?? [])}
     ${gallery(p, imgs)}
-    ${pnav}</div>`;
+    ${pnav}</div></div>`;
   dlg.setAttribute('aria-labelledby', 'detail-title');
   dlg.querySelector('.close').onclick = () => dlg.close();
   // replace : l'historique garde une seule entrée « fiche », le bouton retour ramène toujours à la catégorie
