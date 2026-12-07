@@ -434,6 +434,21 @@ const dustMat = new THREE.ShaderMaterial({
 const dust = new THREE.Points(dustGeo, dustMat);
 dust.frustumCulled = false;
 scene.add(dust);
+// Fond commun à tout le site : hors accueil, le même canvas ne dessine que la pièce (faisceaux + poussière),
+// sans le miroir. Les pages (catégories, À propos, Contact, fiche projet) se posent dessus.
+const bgScene = new THREE.Scene();
+beam(BEAM_SRC, BEAM_DIR, 18, BEAM_TAN, 0.24, bgScene);
+beam(BEAM_SRC.clone().add(new THREE.Vector3(1.4, 0, 0.6)), BEAM_DIR.clone().add(new THREE.Vector3(0.12, 0, 0.04)).normalize(), 17, 0.08, 0.12, bgScene);
+const bgDust = new THREE.Points(dustGeo, dustMat);
+bgDust.frustumCulled = false;
+bgScene.add(bgDust);
+function bgFrame() {
+  clock.getDelta();
+  uTime.value = clock.elapsedTime;
+  dustMat.uniforms.uImpactT.value = -1;
+  camera.position.x = camera.position.y = 0; // pas de secousse résiduelle
+  renderer.render(bgScene, camera);
+}
 addEventListener('pointermove', e => mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
 
 function breakMirror(at = new THREE.Vector3()) {
@@ -603,13 +618,10 @@ function initExplorer() {
   // · le halo derrière le miroir, et les lumières chaude (faisceau) et froide (contre-jour) pour la tranche
   EX.sheenMat = fxMat(bandTex);
   EX.sheenMat.opacity = 0.9;
-  beam(BEAM_SRC, BEAM_DIR, 18, BEAM_TAN, 0.24, sc);
-  beam(BEAM_SRC.clone().add(new THREE.Vector3(1.4, 0, 0.6)), BEAM_DIR.clone().add(new THREE.Vector3(0.12, 0, 0.04)).normalize(), 17, 0.08, 0.12, sc);
-  const exDust = new THREE.Points(dustGeo, dustMat);
-  exDust.frustumCulled = false;
+  // (faisceaux et poussière : dessinés par le fond commun, derrière ce canvas transparent)
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(SW * 2.6, SH * 2.4), fxMat(glowMat.map)); // derrière l'éclat actif (toujours au centre)
   halo.position.z = -0.6;
-  sc.add(exDust, halo, key.clone(), rim.clone());
+  sc.add(halo, key.clone(), rim.clone());
   Object.assign(EX, { renderer: r, scene: sc, camera: cam, canvas, clock: new THREE.Clock(), loader: new THREE.TextureLoader(), ray: new THREE.Raycaster() });
 
   // Molette / pavé tactile : défilement continu, puis on se cale sur le projet le plus proche
@@ -739,8 +751,6 @@ function exFrame() {
   // Reflet : même règle que le miroir de l'accueil (suit la souris, dérive seul au toucher), décalé au défilement
   const bx = (touch ? Math.sin(time * 0.35) * 0.55 : -EX.mx * 0.55 + EX.my * 0.15) + EX.pos * 0.25;
   EX.sheenMat.map.offset.x += (bx - EX.sheenMat.map.offset.x) * 0.08;
-  uTime.value = time; // faisceaux et poussière partagés avec l'accueil (qui est à l'arrêt ici)
-  dustMat.uniforms.uImpactT.value = -1;
   EX.renderer.render(EX.scene, EX.camera);
   exHud();
 }
@@ -819,7 +829,7 @@ function route() {
     renderer.setAnimationLoop(frame);
     if (wasHome === false) setTimeout(rebuild, 350); // retour à l'accueil : le miroir se recolle
   } else {
-    renderer.setAnimationLoop(null); // pas de rendu 3D hors accueil (batterie)
+    renderer.setAnimationLoop(bgFrame); // hors accueil : seulement la pièce éclairée, en fond de page
     if (key !== shown) { EX.target = 0; renderPage(parts); scrollTo(0, 0); } // ouvrir/fermer un projet ne recharge pas la liste
   }
   wasHome = home;

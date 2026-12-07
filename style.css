@@ -83,10 +83,14 @@ body:not(.is-home) .nav { background: linear-gradient(var(--bg) 0%, rgba(7, 8, 1
 body.no3d.is-home { overflow: auto; }
 
 /* Miroir (accueil) */
-#mirror { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-body:not(.is-home) #mirror,
+#mirror { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* Hors accueil, le canvas reste en fond (la pièce éclairée) mais ne réagit plus au pointeur */
+body:not(.is-home) #mirror { pointer-events: none; touch-action: auto; }
 body:not(.is-home) .labels,
 body:not(.is-home) .home-text { display: none; }
+main.page { position: relative; z-index: 1; } /* le contenu passe devant le fond animé */
+/* Fiche projet : transparente sur la même pièce éclairée ; la page derrière est masquée pour ne pas se superposer */
+body:has(#detail[open]) .page, body:has(#detail[open]) .nav { visibility: hidden; }
 .labels { position: fixed; inset: 0; pointer-events: none; }
 .label {
   position: absolute; left: 0; top: 0; padding: 4px 12px;
@@ -245,7 +249,8 @@ dialog {
   background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 16px;
 }
 /* La fiche projet occupe tout l'écran, comme une page */
-#detail { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: var(--bg); }
+#detail { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: transparent; }
+#detail::backdrop { background: transparent; backdrop-filter: none; } /* on voit le fond commun (faisceaux, poussière) */
 dialog::backdrop { background: rgba(5, 6, 10, .78); backdrop-filter: blur(6px); }
 /* Ouverture : fondu et léger glissement (240 ms). La fermeture est immédiate : la sortie doit être plus rapide. */
 #detail[open] { animation: dlg-in .24s var(--ease); }
