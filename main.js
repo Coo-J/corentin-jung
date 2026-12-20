@@ -440,7 +440,7 @@ bgDust.frustumCulled = false;
 bgScene.add(bgDust);
 function bgFrame() {
   clock.getDelta();
-  uTime.value = clock.elapsedTime;
+  uTime.value = reduced ? 0 : clock.elapsedTime; // animations réduites : poussière et faisceaux figés
   dustMat.uniforms.uImpactT.value = -1;
   camera.position.x = camera.position.y = 0; // pas de secousse résiduelle
   renderer.render(bgScene, camera);
@@ -484,7 +484,7 @@ function frame() {
   bandTex.offset.x += (bx - bandTex.offset.x) * 0.08;
   if (goal && !sparked && el >= CRACK) { sparked = true; burstSparks(impact); impactTime = now; }
   updateSparks(dt);
-  uTime.value = now;
+  uTime.value = reduced ? 0 : now;
   dustMat.uniforms.uImpactT.value = impactTime < 0 ? -1 : now - impactTime;
   const shake = goal &&!reduced && el > CRACK && el < CRACK + 0.25 ? (1 - (el - CRACK) / 0.25) * 0.08 : 0;
   camera.position.x = (Math.random() - 0.5) * shake;
@@ -998,7 +998,7 @@ zoom.addEventListener('keydown', e => {
 async function mountViewer(el, src) {
   const [{ OrbitControls }, { GLTFLoader }, { DRACOLoader }] = await Promise.all([
     import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]);
-  const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/'));
+  const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('vendor/three/examples/jsm/libs/draco/gltf/'));
   const obj = (await loader.loadAsync(src)).scene; // pendant ce temps, la zone vide affiche « Chargement… »
   // Cadrage : l'objet est centré et la caméra recule juste assez pour que sa sphère englobante tienne dans l'image.
   const box = new THREE.Box3().setFromObject(obj), radius = box.getSize(new THREE.Vector3()).length() / 2 || 1;
