@@ -52,10 +52,6 @@ function portraitCanvas() {
   g.fillStyle = '#4a505c';
   g.beginPath(); g.arc(300, 330, 115, 0, Math.PI * 2); g.fill();
   g.beginPath(); g.ellipse(300, 820, 240, 290, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.35)';
-  g.font = '500 26px Inter, sans-serif';
-  g.textAlign = 'center';
-  g.fillText('assets/photo.jpg', 300, 60);
   return c;
 }
 

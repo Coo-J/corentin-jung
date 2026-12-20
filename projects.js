@@ -2,7 +2,7 @@
 export default {
   "3d": [
     {
-      "title": "CV 3D - 2024",
+      "title": "CV 3D",
       "desc": {
         "fr": "",
         "en": ""
@@ -11,13 +11,13 @@ export default {
         "fr": "Scène 3D · 2024",
         "en": "3D scene · 2024"
       },
-      "thumb": "assets/3d/CV%203D%20-%202024/thumb.webp",
+      "thumb": "assets/3d/CV%203D/thumb.webp",
       "images": [
-        "assets/3d/CV%203D%20-%202024/01.webp",
-        "assets/3d/CV%203D%20-%202024/02.webp",
-        "assets/3d/CV%203D%20-%202024/03.webp",
-        "assets/3d/CV%203D%20-%202024/04.webp",
-        "assets/3d/CV%203D%20-%202024/05.webp"
+        "assets/3d/CV%203D/01.webp",
+        "assets/3d/CV%203D/02.webp",
+        "assets/3d/CV%203D/03.webp",
+        "assets/3d/CV%203D/04.webp",
+        "assets/3d/CV%203D/05.webp"
       ],
       "videos": [],
       "model": ""
